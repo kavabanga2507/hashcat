@@ -1,0 +1,18 @@
+# Local dry run before spending anything on a pod.
+#   HC_PRIVATE_KEY=0x... docker compose -f deploy/runpod/docker-compose.yml run --rm miner
+services:
+  miner:
+    build:
+      context: ../..
+      dockerfile: deploy/runpod/Dockerfile
+    environment:
+      HC_RPC: ${HC_RPC:?set HC_RPC}
+      HC_CONTRACT: ${HC_CONTRACT:?set HC_CONTRACT}
+      HC_PRIVATE_KEY: ${HC_PRIVATE_KEY:?set HC_PRIVATE_KEY}
+      HC_LAYOUT: ${HC_LAYOUT:-addr,nonce,work,block}
+      HC_SIG_TARGET: ${HC_SIG_TARGET:-target()(uint256)}
+      HC_SIG_WORK: ${HC_SIG_WORK:-lastWork()(bytes32)}
+      HC_SIG_PRICE: ${HC_SIG_PRICE:-price()(uint256)}
+      HC_SIG_MINT: ${HC_SIG_MINT:-mine(uint256)}
+      HC_MINT_ARGS: ${HC_MINT_ARGS:-nonce}
+    command: ["mine", "--dry-run"]
