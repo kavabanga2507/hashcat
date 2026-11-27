@@ -296,7 +296,7 @@ function rcalc(){
   for(const [l] of RAW){$("c"+l).textContent="";$("ln"+l).classList.remove("on")}
   for(const [l,p,g] of rows){const lineR=(g/1000*p+D*g/W)*rate;$("ln"+l).classList.add("on");
     $("c"+l).textContent=`${usd(g/1000*p)} · с доставкой ${fmt0(lineR)} · ${fmt0(lineR/g*100)} за 100 г`}
-  const d=[["Общий вес",gr(W)],["Сырьё",usd(H)],["Доставка",`${usd(D)} <small>(${kgs} кг × ${DLV} $)</small>`],["Итого в $",usd(T)],["Курс",rate?rate.toLocaleString("ru-RU")+" ₽":"—"]];
+  const d=[["Общий вес",gr(W)],["Сырьё",usd(H)],["Доставка",`${usd(D)} <small>(${kgs} кг × ${DLV} $)</small>`],["Итого в $",usd(T)]];
   if(W>0&&rate)d.push(["За 100 г с доставкой",fmt0(T*rate/W*100)]);
   $("rDl").innerHTML=d.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("");
   $("rRub").textContent=rate?fmt0(T*rate):"впишите курс";rsave();
