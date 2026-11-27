@@ -93,6 +93,11 @@ label.f{display:block;font-weight:700;font-size:14px}label.f span{display:block;
 .tot dt{color:#b9a983}.tot dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.tot dd small{color:#b9a983;font-size:13px}
 .big{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px dashed #5a4722}
 .big span{color:#b9a983}.big b{font-size:clamp(34px,8vw,48px);color:var(--gold2);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center}
+.pay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:15px}
+.pay dt{color:var(--mute)}.pay dd{margin:0;font-weight:700}
+.pay .ph{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:600px){.pay{grid-template-columns:minmax(0,1fr)}.pay .btn{width:100%}}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.order-card{position:static}}
 @media(max-width:600px){.card{padding:16px 14px}.seg{--n:1!important}.seg.two{--n:2!important}
  table{font-size:13px}th,td{padding:9px 4px}.otab td.pos{font-size:13px}.otab td.pos small{font-size:12px}.ototal b{font-size:28px}}
@@ -168,6 +173,19 @@ label.f{display:block;font-weight:700;font-size:14px}label.f span{display:block;
   <div class="acts"><button class="btn small ghost" id="rClear" type="button">Очистить вес</button></div>
 </div></div>
 </section>
+<div class="band" style="padding-top:0"><div class="wrap">
+  <div class="card">
+    <h2>Оплата</h2>
+    <div class="pay">
+      <dl>
+        <dt>СБП по номеру</dt><dd class="ph">+7 980 122-38-88</dd>
+        <dt>Получатель</dt><dd>Зуй Хоанг Фунг</dd>
+        <dt>Банк</dt><dd>Сбербанк или Газпромбанк</dd>
+      </dl>
+      <button class="btn small" id="copyPhone" type="button">Скопировать номер</button>
+    </div>
+  </div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -246,6 +264,12 @@ const pick=td=>{if(td&&td.dataset.c){S.cat=td.dataset.c;S.tone=td.dataset.t;S.le
 $("pt").addEventListener("click",e=>pick(e.target.closest("td")));
 $("pt").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(e.target.closest("td"))}});
 render();
+
+/* ---- Оплата ---- */
+$("copyPhone").onclick=async()=>{const n="+79801223888";let ok=false;
+  try{await navigator.clipboard.writeText(n);ok=true}catch(e){
+    try{const t=document.createElement("textarea");t.value=n;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();ok=document.execCommand("copy");t.remove()}catch(e2){}}
+  toast(ok?"Номер скопирован":"Номер: "+n)};
 
 /* ---- Сырьё ---- */
 const RAW=[[50,865],[55,950],[60,1168],[65,1279],[70,1471.5],[80,1688.3]],DLV=40;
