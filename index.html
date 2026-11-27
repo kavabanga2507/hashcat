@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Калькулятор HD Hair</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: luxurious but businesslike — a price tool a salon master trusts.
+   IDEA: the brand's own black-and-gold price card, made live.
+   PICTURE: the order table filling up as items are added, right under the selector.
+   COLOUR and TYPE: brand black #0d0b08 + gold #d9b25f, cream text; Cormorant SC for headings, Manrope for numbers.
+   LAYOUT: selector, then add button, then order; side by side on wide screens; full price list below. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f0e4,#0d0b08);--panel:light-dark(#fffaf0,#17130d);--ink:light-dark(#1d170e,#f3e9d6);
+--mute:light-dark(#6f6250,#a8997f);--line:light-dark(#e2d5bb,#3a3021);--gold:light-dark(#9a7426,#e2bd68);
+--gold2:#d9b25f;--dark:#0d0b08;--chip:light-dark(#f1e7d3,#211b12);--hi:light-dark(#f3e2b8,#3a2c12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,56px) max(4vw,12px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Cormorant SC",Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:30px;margin-bottom:10px}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.brand small{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.lbl{font-weight:700;font-size:14px;margin:18px 0 8px}
+.lbl:first-child{margin-top:0}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button,input{font:inherit;color:inherit}
+.seg button,.chips button{min-height:44px;border:1px solid var(--line);background:var(--chip);border-radius:12px;padding:6px 10px;cursor:pointer;font-weight:600;font-size:15px;line-height:1.2}
+.chips button{min-width:60px}
+.seg button small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--dark);color:var(--gold2);border-color:var(--gold2)}
+.seg button[aria-pressed=true] small{color:#cdbb95}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--chip)}
+.step button{width:48px;height:44px;border:0;background:none;font-size:22px;cursor:pointer}
+.step input{width:90px;height:44px;border:0;background:var(--panel);text-align:center;font-size:16px;font-weight:700}
+.sel{margin-top:20px;padding:16px;border-radius:14px;background:var(--dark);color:#f3e9d6;border:1px solid #5a4722}
+.sel .what{font-size:14px;color:#b9a983}
+.sel .nums{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+.sel .p100{font-size:15px;white-space:nowrap}.sel .p100 b{color:var(--gold2);font-size:18px}
+.sel .sum{font-size:28px;font-weight:800;color:var(--gold2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.btn{min-height:48px;border-radius:12px;border:1px solid var(--gold2);background:var(--gold2);color:#1a1307;font-weight:800;padding:0 18px;cursor:pointer;font-size:16px}
+.btn.wide{width:100%;font-size:17px;min-height:52px}
+.btn.ghost{background:transparent;color:var(--gold)}
+.btn.small{min-height:44px;font-size:15px;padding:0 14px}
+.btn:disabled{opacity:.5}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.order-card{position:sticky;top:16px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:700;line-height:1.25}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+.otab td{white-space:nowrap}.otab td.pos{white-space:normal;line-height:1.3}
+.otab td.pos small{display:block;color:var(--mute);font-size:13px}
+.otab td.s{font-weight:800}
+.otab tr.new td{animation:hl 1.6s ease-out}
+@keyframes hl{from{background:var(--hi)}to{background:transparent}}
+.x{border:0;background:none;color:var(--mute);font-size:22px;width:36px;height:40px;cursor:pointer;padding:0}
+.otab td.xc{padding:0;width:36px}
+.empty{color:var(--mute);padding:14px 0;margin:0}
+.ototal{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:14px}
+.ototal b{font-size:32px;color:var(--gold);white-space:nowrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.acts a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.pt td.p{cursor:pointer;white-space:nowrap}.pt td.p:hover{background:var(--chip)}
+.pt td.on{background:var(--dark);color:var(--gold2);font-weight:800}
+.pt td{white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--dark);color:var(--gold2);padding:10px 18px;border-radius:12px;border:1px solid var(--gold2);opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+.toast.show{opacity:1}
+.scroll{overflow-x:auto}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:460px;background:var(--chip);padding:4px;border-radius:14px;border:1px solid var(--line)}
+.tabs button{min-height:46px;border:0;border-radius:10px;background:none;font-weight:800;font-size:16px;cursor:pointer;color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--dark);color:var(--gold2)}
+.narrow{max-width:760px}
+#tab-raw .card{margin-bottom:16px}
+label.f{display:block;font-weight:700;font-size:14px}label.f span{display:block;color:var(--mute);font-weight:500;font-size:13px}
+.tin{height:48px;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--chip);padding:0 12px;font-size:17px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ln:last-child{border-bottom:0}.ln b{font-size:18px}.ln .pr{color:var(--mute);font-size:14px;white-space:nowrap}
+.ln .gw{position:relative}.ln .gw .tin{margin:0;text-align:center;padding-right:28px}.ln .gw i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);pointer-events:none}
+.ln .calc{grid-column:1/-1;font-size:14px;color:var(--gold);font-weight:600;margin-top:-4px}.ln .calc:empty{display:none}
+.ln.on b{color:var(--gold)}
+.tot{background:var(--dark);color:#f3e9d6;border:1px solid #5a4722;border-radius:18px;padding:22px;background-image:radial-gradient(120% 80% at 100% 0,#3a2c12 0,transparent 55%)}
+.tot dl{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin:0;font-size:15px}
+.tot dt{color:#b9a983}.tot dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.tot dd small{color:#b9a983;font-size:13px}
+.big{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px dashed #5a4722}
+.big span{color:#b9a983}.big b{font-size:clamp(34px,8vw,48px);color:var(--gold2);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.order-card{position:static}}
+@media(max-width:600px){.card{padding:16px 14px}.seg{--n:1!important}.seg.two{--n:2!important}
+ table{font-size:13px}th,td{padding:9px 4px}.otab td.pos{font-size:13px}.otab td.pos small{font-size:12px}.ototal b{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.otab tr.new td{animation:none}}
+</style>
+</head>
+<body>
+<div class="band" style="padding-bottom:0"><div class="wrap">
+  <div class="brand"><h1>HD Hair Factory — калькулятор</h1><small>вьетнамские волосы для наращивания</small></div>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="t-colored" data-t="colored" aria-controls="tab-colored">Окрашенные</button>
+    <button type="button" role="tab" id="t-raw" data-t="raw" aria-controls="tab-raw">Сырьё</button>
+  </div>
+</div></div>
+<section id="tab-colored" role="tabpanel" aria-labelledby="t-colored">
+<div class="band"><div class="wrap">
+  <p class="note" style="margin:0 0 12px">Цены в ₽ за 100 г.</p>
+  <div class="grid">
+    <div class="card" id="ctrl">
+      <div class="lbl">Категория</div>
+      <div class="seg" id="cat" style="--n:3"></div>
+      <div class="lbl">Цвет</div>
+      <div class="seg two" id="tone" style="--n:2"></div>
+      <div class="lbl">Длина, см</div>
+      <div class="chips" id="len"></div>
+      <div class="lbl">Количество, г</div>
+      <div class="row">
+        <div class="step"><button type="button" id="minus" aria-label="Меньше на 100 г">−</button><input id="qty" type="number" inputmode="numeric" min="100" step="100" aria-label="Количество в граммах"><button type="button" id="plus" aria-label="Больше на 100 г">+</button></div>
+      </div>
+      <div class="chips" id="presets" style="margin-top:8px"></div>
+      <div class="sel" aria-live="polite">
+        <div class="what" id="what"></div>
+        <div class="nums"><span class="p100"><b id="p100"></b> за 100 г</span><span class="sum" id="sum"></span></div>
+        <button class="btn wide" id="add" type="button">Добавить в заказ</button>
+      </div>
+    </div>
+
+    <div class="card order-card" id="orderCard">
+      <h2>Заказ</h2>
+      <div class="scroll" id="olist"></div>
+      <div class="ototal"><span>Итого по заказу</span><b id="osum">0 ₽</b></div>
+      <div class="acts">
+        <button class="btn small ghost" id="clear" type="button">Очистить</button>
+      </div>
+      <p class="note">Гарантия качества при получении товара. Соответствие товара фото и описанию.</p>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <div class="card">
+    <h2>Прайс</h2>
+    <p class="note" style="margin:0 0 8px">Цены за 100 г. Нажмите на цену, чтобы выбрать позицию.</p>
+    <div class="scroll" id="pt"></div>
+  </div>
+</div></div>
+</section>
+<section id="tab-raw" role="tabpanel" aria-labelledby="t-raw" hidden>
+<div class="band"><div class="wrap narrow">
+  <div class="card">
+    <label class="f">Курс доллара, ₽<span>впишите актуальный — он запоминается</span><input class="tin" id="rRate" type="text" inputmode="decimal" autocomplete="off"></label>
+    <p class="note">Одноголовые, 1 тип. Цены фабрики в $ за 1 кг. Доставка — 40 $ за каждый начатый килограмм общего веса.</p>
+  </div>
+  <div class="card">
+    <h2>Вес по длинам</h2>
+    <p class="note" style="margin:0 0 4px">Впишите вес в граммах, например 800 или 1500. Можно сразу несколько длин.</p>
+    <div id="rLines"></div>
+  </div>
+  <div class="tot" aria-live="polite">
+    <dl id="rDl"></dl>
+    <div class="big"><span>Итого с доставкой</span><b id="rRub">0 ₽</b></div>
+  </div>
+  <div class="acts"><button class="btn small ghost" id="rClear" type="button">Очистить вес</button></div>
+</div></div>
+</section>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const LENS=[50,60,70];
+const P={
+ std:{name:"Стандарт",r:[7643.46,8986.23,10131.81],b:[8497.95,9915.84,10939.35]},
+ lux:{name:"Люкс +",r:[9343.05,11455.80,13803.30],b:[9577.80,11596.65,13991.10]},
+ prem:{name:"Premium",note:"100% одноголовые",r:[10976.91,13361.97,14742.30],b:[11192.88,13643.67,15108.51]}
+};
+const TONES={r:{name:"#1–6",sub:"русые"},b:{name:"#7–12",sub:"блонд"}};
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₽";
+const fmt0=n=>Math.round(n).toLocaleString("ru-RU")+" ₽";
+const round100=v=>Math.max(100,Math.round((+v||0)/100)*100);
+const price=(c,t,l)=>{const i=LENS.indexOf(l);return P[c]&&i>=0?P[c][t][i]:null};
+const osum=o=>price(o.cat,o.tone,o.len)*o.q/100;
+const label=(c,t,l)=>`${P[c].name} · ${TONES[t].name} ${TONES[t].sub} · ${l} см`;
+let S={cat:"std",tone:"r",len:50,qty:100},order=[],lastKey="";
+try{const s=JSON.parse(localStorage.getItem("hdcalc")||"{}");for(const k of ["cat","tone","len","qty"])if(s[k]!=null)S[k]=s[k];order=JSON.parse(localStorage.getItem("hdorder")||"[]")}catch(e){}
+if(!P[S.cat])S.cat="std";if(!TONES[S.tone])S.tone="r";if(!LENS.includes(+S.len))S.len=50;S.len=+S.len;S.qty=round100(S.qty);
+{const m=[];for(const o of Array.isArray(order)?order:[]){const q=o.q!=null?+o.q:parseFloat(o.qtyText);if(!(q>0)||price(o.cat,o.tone,+o.len)==null)continue;
+ const ex=m.find(x=>x.cat===o.cat&&x.tone===o.tone&&x.len===+o.len);if(ex)ex.q+=q;else m.push({cat:o.cat,tone:o.tone,len:+o.len,q})}order=m}
+const save=()=>{try{localStorage.setItem("hdcalc",JSON.stringify(S));localStorage.setItem("hdorder",JSON.stringify(order))}catch(e){}};
+
+function render(){
+  $("cat").innerHTML=Object.entries(P).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${S.cat===k}">${v.name}${v.note?`<small>${v.note}</small>`:""}</button>`).join("");
+  $("tone").innerHTML=Object.entries(TONES).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${S.tone===k}">${v.name}<small>${v.sub}</small></button>`).join("");
+  $("len").innerHTML=LENS.map(l=>`<button type="button" data-k="${l}" aria-pressed="${S.len===l}">${l}</button>`).join("");
+  $("presets").innerHTML=[100,200,300,400,500,1000].map(v=>`<button type="button" data-k="${v}" aria-pressed="${S.qty===v}">${v} г</button>`).join("");
+  $("qty").value=S.qty;
+  const p=price(S.cat,S.tone,S.len);
+  $("what").textContent=`${label(S.cat,S.tone,S.len)} · ${S.qty} г`;
+  $("p100").textContent=fmt(p);
+  $("sum").textContent=fmt0(p*S.qty/100);
+  renderTable();renderOrder();save();
+}
+function renderOrder(){
+  const box=$("olist");
+  if(!order.length)box.innerHTML=`<p class="empty">Пока пусто — выберите позицию и нажмите «Добавить в заказ».</p>`;
+  else box.innerHTML=`<table class="otab"><thead><tr><th>Позиция</th><th>Цена<br>за 100 г</th><th>Кол-во</th><th>Сумма</th><th></th></tr></thead><tbody>`+
+    order.map((o,i)=>`<tr class="${o.cat+o.tone+o.len===lastKey?"new":""}"><td class="pos">${P[o.cat].name}<small>${TONES[o.tone].name} ${TONES[o.tone].sub} · ${o.len} см</small></td><td>${fmt(price(o.cat,o.tone,o.len))}</td><td>${o.q} г</td><td class="s">${fmt0(osum(o))}</td><td class="xc"><button class="x" type="button" data-i="${i}" aria-label="Удалить">×</button></td></tr>`).join("")+`</tbody></table>`;
+  lastKey="";
+  const sum=order.reduce((a,o)=>a+osum(o),0);$("osum").textContent=fmt0(sum);
+}
+function orderText(){
+  if(!order.length)return "Здравствуйте! Хочу заказать волосы HD Hair Factory.";
+  const lines=order.map((o,i)=>`${i+1}. ${label(o.cat,o.tone,o.len)} — ${o.q} г × ${fmt(price(o.cat,o.tone,o.len))} за 100 г = ${fmt0(osum(o))}`);
+  return "Здравствуйте! Заказ HD Hair Factory:\n"+lines.join("\n")+`\nИтого: ${fmt0(order.reduce((a,o)=>a+osum(o),0))}`;
+}
+function renderTable(){
+  const cols=[];for(const c of Object.keys(P))for(const t of ["r","b"])cols.push([c,t]);
+  $("pt").innerHTML=`<table class="pt"><thead><tr><th>Длина</th>${cols.map(([c,t])=>`<th>${P[c].name}<br>${TONES[t].name} ${TONES[t].sub}</th>`).join("")}</tr></thead><tbody>`+
+    LENS.map(l=>`<tr><td>${l} см</td>${cols.map(([c,t])=>{const on=S.cat===c&&S.tone===t&&S.len===l;return `<td class="p${on?" on":""}" data-c="${c}" data-t="${t}" data-l="${l}" tabindex="0">${price(c,t,l).toLocaleString("ru-RU",{minimumFractionDigits:2})}</td>`}).join("")}</tr>`).join("")+`</tbody></table>`;
+}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),1800)}
+function addItem(){
+  const ex=order.find(o=>o.cat===S.cat&&o.tone===S.tone&&o.len===S.len);
+  if(ex){ex.q+=S.qty;toast(`Сложено: теперь ${ex.q} г`)}else{order.push({cat:S.cat,tone:S.tone,len:S.len,q:S.qty});toast("Добавлено в заказ")}
+  lastKey=S.cat+S.tone+S.len;renderOrder();save();
+  const oc=$("orderCard").getBoundingClientRect();
+  if(oc.top>innerHeight-120)$("orderCard").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+}
+const tap=(id,fn)=>$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(b)fn(b.dataset.k)});
+tap("cat",k=>{S.cat=k;render()});
+tap("tone",k=>{S.tone=k;render()});
+tap("len",k=>{S.len=+k;render()});
+tap("presets",k=>{S.qty=+k;render()});
+$("minus").onclick=()=>{S.qty=Math.max(100,S.qty-100);render()};
+$("plus").onclick=()=>{S.qty+=100;render()};
+$("qty").addEventListener("change",e=>{S.qty=round100(e.target.value);render()});
+$("add").onclick=addItem;
+$("olist").addEventListener("click",e=>{const b=e.target.closest(".x");if(b){order.splice(+b.dataset.i,1);renderOrder();save()}});
+$("clear").onclick=()=>{order=[];renderOrder();save()};
+const pick=td=>{if(td&&td.dataset.c){S.cat=td.dataset.c;S.tone=td.dataset.t;S.len=+td.dataset.l;render();$("ctrl").scrollIntoView({behavior:"smooth",block:"start"})}};
+$("pt").addEventListener("click",e=>pick(e.target.closest("td")));
+$("pt").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(e.target.closest("td"))}});
+render();
+
+/* ---- Сырьё ---- */
+const RAW=[[50,865],[55,950],[60,1168],[65,1279],[70,1471.5],[80,1688.3]],DLV=40;
+const pnum=v=>{const n=parseFloat(String(v??"").replace(/\s/g,"").replace(",","."));return isFinite(n)&&n>0?n:0};
+const usd=n=>n.toLocaleString("ru-RU",{maximumFractionDigits:2})+" $";
+const gr=n=>Math.round(n).toLocaleString("ru-RU")+" г";
+let RS={rate:"89,5",w:{}};
+try{const r=JSON.parse(localStorage.getItem("hdraw")||"{}");if(r.rate&&!["82,5","82.5"].includes(String(r.rate).trim()))RS.rate=String(r.rate);if(r.w&&typeof r.w==="object")RS.w=r.w}catch(e){}
+const rsave=()=>{try{localStorage.setItem("hdraw",JSON.stringify(RS))}catch(e){}};
+$("rLines").innerHTML=RAW.map(([l,p])=>`<div class="ln" id="ln${l}"><div><b>${l} см</b> <span class="pr">${p.toLocaleString("ru-RU")} $/кг</span></div><div class="gw"><input class="tin" data-l="${l}" type="text" inputmode="numeric" placeholder="0" aria-label="Вес ${l} см в граммах" autocomplete="off"><i>г</i></div><div class="calc" id="c${l}"></div></div>`).join("");
+$("rRate").value=RS.rate;
+for(const i of document.querySelectorAll("#rLines input"))i.value=RS.w[i.dataset.l]||"";
+function rcalc(){
+  const rate=pnum(RS.rate);let W=0,H=0;const rows=[];
+  for(const [l,p] of RAW){const g=pnum(RS.w[l]);if(g>0){rows.push([l,p,g]);W+=g;H+=g/1000*p}}
+  const kgs=W>0?Math.ceil(W/1000-1e-9):0,D=kgs*DLV,T=H+D;
+  for(const [l] of RAW){$("c"+l).textContent="";$("ln"+l).classList.remove("on")}
+  for(const [l,p,g] of rows){const lineR=(g/1000*p+D*g/W)*rate;$("ln"+l).classList.add("on");
+    $("c"+l).textContent=`${usd(g/1000*p)} · с доставкой ${fmt0(lineR)} · ${fmt0(lineR/g*100)} за 100 г`}
+  const d=[["Общий вес",gr(W)],["Сырьё",usd(H)],["Доставка",`${usd(D)} <small>(${kgs} кг × ${DLV} $)</small>`],["Итого в $",usd(T)],["Курс",rate?rate.toLocaleString("ru-RU")+" ₽":"—"]];
+  if(W>0&&rate)d.push(["За 100 г с доставкой",fmt0(T*rate/W*100)]);
+  $("rDl").innerHTML=d.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("");
+  $("rRub").textContent=rate?fmt0(T*rate):"впишите курс";rsave();
+}
+$("rRate").addEventListener("input",e=>{RS.rate=e.target.value;rcalc()});
+$("rLines").addEventListener("input",e=>{const l=e.target.dataset.l;if(l){RS.w[l]=e.target.value;rcalc()}});
+$("rClear").onclick=()=>{RS.w={};for(const i of document.querySelectorAll("#rLines input"))i.value="";rcalc()};
+rcalc();
+
+/* ---- Вкладки ---- */
+function setTab(t){if(t!=="raw")t="colored";
+  for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-selected",String(b.dataset.t===t));
+  $("tab-colored").hidden=t!=="colored";$("tab-raw").hidden=t!=="raw";
+  try{localStorage.setItem("hdtab",t)}catch(e){}
+  if(location.hash!=="#"+t)try{history.replaceState(null,"","#"+t)}catch(e){}}
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.t)});
+addEventListener("hashchange",()=>setTab(location.hash.slice(1)));
+let t0=location.hash.slice(1);if(t0!=="raw"&&t0!=="colored"){try{t0=localStorage.getItem("hdtab")}catch(e){}}
+setTab(t0);
+}
+</script>
+</body>
+</html>
