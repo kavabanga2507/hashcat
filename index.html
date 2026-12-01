@@ -80,6 +80,7 @@ th:first-child,td:first-child{text-align:left;padding-left:0}
 .pt td.p{cursor:pointer;white-space:nowrap}.pt td.p:hover{background:var(--chip)}
 .pt td.on{background:var(--dark);color:var(--gold2);font-weight:800}
 .pt td{white-space:nowrap}
+.pt+.pt{margin-top:26px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--dark);color:var(--gold2);padding:10px 18px;border-radius:12px;border:1px solid var(--gold2);opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
 .toast.show{opacity:1}
 .scroll{overflow-x:auto}
@@ -197,23 +198,31 @@ label.f{display:block;font-weight:700;font-size:14px}label.f span{display:block;
 
 <script>
 {
-const LENS=[50,60,70];
+const L13=[20,25,30,35,40,45,50,55,60,65,70,75,80];
 const P={
- std:{name:"Стандарт",r:[7643.46,8986.23,10131.81],b:[8497.95,9915.84,10939.35]},
- lux:{name:"Люкс +",r:[9343.05,11455.80,13803.30],b:[9577.80,11596.65,13991.10]},
- prem:{name:"Premium",note:"100% одноголовые",r:[10976.91,13361.97,14742.30],b:[11192.88,13643.67,15108.51]}
+ std:{name:"Стандарт",lens:L13,
+  r:[4320,4600,5260,5590,6580,7030,7640,8450,8990,9510,10130,10940,11750],
+  b:[4510,4790,5450,5780,7680,8250,8500,9310,9920,10320,10940,11750,12360]},
+ lux:{name:"Люкс +",lens:L13,
+  r:[4700,4930,5680,6010,6860,7470,9340,10000,11460,11880,13800,14410,15310],
+  b:[4930,5160,5870,6200,7040,7700,9580,10190,11600,12110,13990,14600,15490]},
+ prem:{name:"Premium",note:"100% одноголовые",lens:[50,60,65,70],
+  r:[10980,13360,14230,14740],
+  b:[11190,13640,14460,15110]}
 };
+const GROUPS=[["std","lux"],["prem"]];
+const nearest=(c,l)=>P[c].lens.reduce((a,x)=>Math.abs(x-l)<Math.abs(a-l)?x:a);
 const TONES={r:{name:"#1–6",sub:"русые"},b:{name:"#7–12",sub:"блонд"}};
 const $=id=>document.getElementById(id);
-const fmt=n=>n.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₽";
+const fmt=n=>n.toLocaleString("ru-RU",{maximumFractionDigits:2})+" ₽";
 const fmt0=n=>Math.round(n).toLocaleString("ru-RU")+" ₽";
 const round100=v=>Math.max(100,Math.round((+v||0)/100)*100);
-const price=(c,t,l)=>{const i=LENS.indexOf(l);return P[c]&&i>=0?P[c][t][i]:null};
+const price=(c,t,l)=>{if(!P[c]||!P[c][t])return null;const i=P[c].lens.indexOf(+l);return i>=0?P[c][t][i]:null};
 const osum=o=>price(o.cat,o.tone,o.len)*o.q/100;
 const label=(c,t,l)=>`${P[c].name} · ${TONES[t].name} ${TONES[t].sub} · ${l} см`;
 let S={cat:"std",tone:"r",len:50,qty:100},order=[],lastKey="";
 try{const s=JSON.parse(localStorage.getItem("hdcalc")||"{}");for(const k of ["cat","tone","len","qty"])if(s[k]!=null)S[k]=s[k];order=JSON.parse(localStorage.getItem("hdorder")||"[]")}catch(e){}
-if(!P[S.cat])S.cat="std";if(!TONES[S.tone])S.tone="r";if(!LENS.includes(+S.len))S.len=50;S.len=+S.len;S.qty=round100(S.qty);
+if(!P[S.cat])S.cat="std";if(!TONES[S.tone])S.tone="r";S.len=+S.len;if(!(S.len>0))S.len=50;if(!P[S.cat].lens.includes(S.len))S.len=nearest(S.cat,S.len);S.qty=round100(S.qty);
 {const m=[];for(const o of Array.isArray(order)?order:[]){const q=o.q!=null?+o.q:parseFloat(o.qtyText);if(!(q>0)||price(o.cat,o.tone,+o.len)==null)continue;
  const ex=m.find(x=>x.cat===o.cat&&x.tone===o.tone&&x.len===+o.len);if(ex)ex.q+=q;else m.push({cat:o.cat,tone:o.tone,len:+o.len,q})}order=m}
 const save=()=>{try{localStorage.setItem("hdcalc",JSON.stringify(S));localStorage.setItem("hdorder",JSON.stringify(order))}catch(e){}};
@@ -221,7 +230,7 @@ const save=()=>{try{localStorage.setItem("hdcalc",JSON.stringify(S));localStorag
 function render(){
   $("cat").innerHTML=Object.entries(P).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${S.cat===k}">${v.name}${v.note?`<small>${v.note}</small>`:""}</button>`).join("");
   $("tone").innerHTML=Object.entries(TONES).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${S.tone===k}">${v.name}<small>${v.sub}</small></button>`).join("");
-  $("len").innerHTML=LENS.map(l=>`<button type="button" data-k="${l}" aria-pressed="${S.len===l}">${l}</button>`).join("");
+  $("len").innerHTML=P[S.cat].lens.map(l=>`<button type="button" data-k="${l}" aria-pressed="${S.len===l}">${l}</button>`).join("");
   $("presets").innerHTML=[100,200,300,400,500,1000].map(v=>`<button type="button" data-k="${v}" aria-pressed="${S.qty===v}">${v} г</button>`).join("");
   $("qty").value=S.qty;
   const p=price(S.cat,S.tone,S.len);
@@ -244,9 +253,10 @@ function orderText(){
   return "Здравствуйте! Заказ HD Hair Factory:\n"+lines.join("\n")+`\nИтого: ${fmt0(order.reduce((a,o)=>a+osum(o),0))}`;
 }
 function renderTable(){
-  const cols=[];for(const c of Object.keys(P))for(const t of ["r","b"])cols.push([c,t]);
-  $("pt").innerHTML=`<table class="pt"><thead><tr><th>Длина</th>${cols.map(([c,t])=>`<th>${P[c].name}<br>${TONES[t].name} ${TONES[t].sub}</th>`).join("")}</tr></thead><tbody>`+
-    LENS.map(l=>`<tr><td>${l} см</td>${cols.map(([c,t])=>{const on=S.cat===c&&S.tone===t&&S.len===l;return `<td class="p${on?" on":""}" data-c="${c}" data-t="${t}" data-l="${l}" tabindex="0">${price(c,t,l).toLocaleString("ru-RU",{minimumFractionDigits:2})}</td>`}).join("")}</tr>`).join("")+`</tbody></table>`;
+  $("pt").innerHTML=GROUPS.map(g=>{
+    const cols=[];for(const c of g)for(const t of ["r","b"])cols.push([c,t]);
+    return `<table class="pt"><thead><tr><th>Длина</th>${cols.map(([c,t])=>`<th>${P[c].name}<br>${TONES[t].name} ${TONES[t].sub}</th>`).join("")}</tr></thead><tbody>`+
+    P[g[0]].lens.map(l=>`<tr><td>${l} см</td>${cols.map(([c,t])=>{const on=S.cat===c&&S.tone===t&&S.len===l;return `<td class="p${on?" on":""}" data-c="${c}" data-t="${t}" data-l="${l}" tabindex="0">${price(c,t,l).toLocaleString("ru-RU")}</td>`}).join("")}</tr>`).join("")+`</tbody></table>`}).join("");
 }
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),1800)}
 function addItem(){
@@ -257,7 +267,7 @@ function addItem(){
   if(oc.top>innerHeight-120)$("orderCard").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
 }
 const tap=(id,fn)=>$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(b)fn(b.dataset.k)});
-tap("cat",k=>{S.cat=k;render()});
+tap("cat",k=>{S.cat=k;S.len=nearest(k,S.len);render()});
 tap("tone",k=>{S.tone=k;render()});
 tap("len",k=>{S.len=+k;render()});
 tap("presets",k=>{S.qty=+k;render()});
